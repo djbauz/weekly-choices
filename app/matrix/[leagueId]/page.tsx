@@ -118,6 +118,9 @@ export default function MatrixPage({ params }: any) {
       return "cellRed"
     }
 
+    if (cell?.is_win == null) {
+      return "cellPending"
+    }
     return ""
   }
 
@@ -256,7 +259,7 @@ export default function MatrixPage({ params }: any) {
         }
 
         .cellYellow {
-          background: #fef3c7;
+          background: #fcde67;
           color: #92400e;
         }
 
