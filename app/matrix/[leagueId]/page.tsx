@@ -11,6 +11,8 @@ type Row = {
   option_name: string | null
   is_win: boolean | null
   elim_round: number | null
+  round_status: string
+  has_choice: boolean
 }
 
 export default function MatrixPage({ params }: any) {
@@ -97,20 +99,23 @@ export default function MatrixPage({ params }: any) {
   })
 
   function getCellColor(player: any, round: number, cell: Row |undefined) {
+    // Jugador eliminado
     if (player.elim_round != null && round >= player.elim_round) {
       return "cellRed"
     }
+    
+    // Round OPEN pending choice
+    if (cell?.round_status === "OPEN") {
+      return cell.has_choice ? "" : "cellYellow"
+    }
 
+    // Resultados de rounds cerrados
     if (cell?.is_win === true) {
       return "cellGreen"
     }
 
     if (cell?.is_win === false) {
       return "cellRed"
-    }
-
-    if (cell?.is_win == null) {
-      return "cellPending"
     }
 
     return ""
@@ -248,6 +253,11 @@ export default function MatrixPage({ params }: any) {
         .cellGreen {
           background: #dcfce7;
           color: #166534;
+        }
+
+        .cellYellow {
+          background: #fef3c7;
+          color: #92400e;
         }
 
         .cellPending {
