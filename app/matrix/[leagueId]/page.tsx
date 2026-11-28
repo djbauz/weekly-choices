@@ -38,6 +38,23 @@ export default function MatrixPage({ params }: any) {
       return
     }
 
+
+    // Función experimental: solo para inspeccionar resultados
+    supabase.rpc(
+      "get_league_matrix_test",
+      { p_league_id: leagueId }
+    ).then(({ data, error }) => {
+
+      if (error) {
+        console.error("ERROR MATRIX TEST:", error)
+        return
+      }
+
+      console.log("MATRIX TEST:", data)
+
+    })
+  
+
     const { data: name } = await supabase.rpc(
       "get_league_name",
       { p_league_id: leagueId }
