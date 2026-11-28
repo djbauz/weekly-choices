@@ -60,9 +60,10 @@ export default function Dashboard() {
     setLoading(false)
 
     if (error) {
-        alert(error.message)
+        alert("❌ Errore: " + error.message)
     } else {
-        load()
+        alert("✅ Scelta registrata con successo!")
+        await load()
     }
     }
 
