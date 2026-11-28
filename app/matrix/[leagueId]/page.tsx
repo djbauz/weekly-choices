@@ -29,29 +29,16 @@ export default function MatrixPage({ params }: any) {
   async function load() {
     setLoading(true)
 
-    const { data: originalMatrix, error: originalError } = await supabase.rpc(
+    const { data: matrix, error: matrixError } = await supabase.rpc(
       "get_league_matrix",
       { p_league_id: leagueId }
     )
 
-    if (originalError) {
-      alert(originalError.message)
+    if (matrixError) {
+      alert(matrixError.message)
+      setLoading(false)
       return
     }
-
-    // Nueva función experimental
-    const { data: testMatrix, error: testError } = await supabase.rpc(
-      "get_league_matrix_test",
-      { p_league_id: leagueId }
-    )
-
-    if (testError) {
-      alert(testError.message)
-      return
-    }
-
-    console.log("MATRIX ORIGINAL:", originalMatrix)
-    console.log("MATRIX TEST:", testMatrix)
 
     const { data: name } = await supabase.rpc(
       "get_league_name",
@@ -59,9 +46,7 @@ export default function MatrixPage({ params }: any) {
     )
 
     setLeagueName(name || "")
-
-    // IMPORTANTE: ahora utilizamos la matriz experimental
-    setRows(testMatrix || [])
+    setRows(matrix || [])
 
     setLoading(false)
   }
@@ -121,6 +106,7 @@ export default function MatrixPage({ params }: any) {
     if (cell?.is_win == null) {
       return "cellPending"
     }
+
     return ""
   }
 
