@@ -1,0 +1,138 @@
+
+.page {
+  width: 100%;
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 32px 16px 48px;
+}
+
+.header {
+  text-align: center;
+  margin-bottom: 28px;
+}
+
+.title {
+  font-size: 2rem;
+  font-weight: 800;
+  margin-bottom: 8px;
+}
+
+.leagueName {
+  font-size: 1.4rem;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.subtitle {
+  font-size: 0.85rem;
+  letter-spacing: 3px;
+  opacity: 0.7;
+  text-transform: uppercase;
+}
+
+.trophy {
+  font-size: 5rem;
+  line-height: 1.2;
+  margin: 24px 0;
+  text-align: center;
+}
+
+.winnersSection {
+  text-align: center;
+  margin: 24px 0 36px;
+}
+
+.winnersTitle {
+  font-size: 1.15rem;
+  letter-spacing: 2px;
+  margin-bottom: 20px;
+}
+
+.winnersGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.winnersList {
+  display: grid;
+  grid-template-columns: repeat(
+    2,
+    minmax(0, 1fr)
+  );
+  gap: 12px;
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+.winner {
+  min-width: 0;
+  padding: 16px 8px;
+  border: 1px solid #d6ad50;
+  border-radius: 14px;
+  background: rgba(214, 173, 80, 0.08);
+  text-align: center;
+  font-size: 1.2rem;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+
+.winnerIcon {
+  display: block;
+  font-size: 2rem;
+  margin-bottom: 8px;
+}
+
+.congratulations {
+  text-align: center;
+  font-size: 1.05rem;
+  margin: 28px 0 36px;
+}
+
+.statsGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.statCard {
+  padding: 20px 12px;
+  border-radius: 12px;
+  background: rgba(128, 128, 128, 0.10);
+  border: 1px solid rgba(128, 128, 128, 0.22);
+  text-align: center;
+}
+
+.statValue {
+  display: block;
+  font-size: 1.8rem;
+  font-weight: 800;
+  margin-bottom: 6px;
+}
+
+.statLabel {
+  font-size: 0.85rem;
+  opacity: 0.75;
+}
+
+@media (max-width: 480px) {
+  .page {
+    padding: 24px 14px 36px;
+  }
+
+  .title {
+    font-size: 1.7rem;
+  }
+
+  .leagueName {
+    font-size: 1.2rem;
+  }
+
+  .winner {
+    width: 100%;
+  }
+
+  .statValue {
+    font-size: 1.5rem;
+  }
+}
