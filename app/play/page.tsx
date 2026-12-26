@@ -4,10 +4,26 @@ import { useEffect, useState } from "react"
 import { supabase } from "@/lib/supabaseClient"
 import { useRouter } from "next/navigation"
 
+type League = {
+  league_id: string
+  league_name: string
+  league_start: string | null
+  league_end: string | null
+  league_end_recent: boolean
+  user_status: string | null
+  nickname: string
+  league_status: string
+  rounds_count: number
+  total_players: number
+  active_players: number
+  eliminated_players: number
+  is_league_admin: boolean
+}
+
 
 export default function PlayPage() {
 
-  const [leagues, setLeagues] = useState<any[] | null>(null)
+  const [leagues, setLeagues] = useState<League[] | null>(null)
   const [invitations, setInvitations] = useState<any[] | null>(null)
   const [loading, setLoading] = useState(true)
   const [acceptingInvitation, setAcceptingInvitation] = useState<string | null>(null)
@@ -28,6 +44,10 @@ export default function PlayPage() {
 
   async function openDashboard(leagueId: string) {
     router.push(`/dashboard/${leagueId}`)
+  }
+
+  async function openWinners(leagueId: string) {
+    router.push(`/winners/${leagueId}`)
   }
 
   function formatDate(dateString: string) {
@@ -213,113 +233,161 @@ export default function PlayPage() {
 
         <>
 
-          {leagues.map((league) => (
+          {leagues.map((league) => {
 
-            <div
-              key={league.league_id}
+            const isFinished = league.league_status === "finished"
+            const isRecentlyFinished = isFinished && league.league_end_recent
 
-              className={
-                league.league_status === "finished"
-                  ? "leagueCard finished"
-                  : "leagueCard"
-              }
+            return (
 
-              onClick={() =>
-                setExpandedLeague(
-                  expandedLeague === league.league_id
-                    ? null
-                    : league.league_id
-                )
-              }
-            >
+              <div
+                key={league.league_id}
 
-              {/* ALWAYS VISIBLE */}
+                className={
+                  isRecentlyFinished
+                    ? "leagueCard finished recent"
+                    : isFinished
+                      ? "leagueCard finished"
+                      : "leagueCard"
+                }
 
-              <h2 className="text-xl font-semibold flex items-center gap-2">
+                onClick={() =>
+                  setExpandedLeague(
+                    expandedLeague === league.league_id
+                      ? null
+                      : league.league_id
+                  )
+                }
+              >
 
-                {league.user_status === "winner" && (
-                  <span className="text-yellow-500">
-                    🏆
-                  </span>
+                {/* ALWAYS VISIBLE */}
+
+                <h2 className="text-xl font-semibold flex items-center gap-2">
+
+                  {league.user_status === "winner" && (
+                    <span className="text-yellow-500">
+                      🏆
+                    </span>
+                  )}
+
+                  {league.league_name}
+
+                </h2>
+
+
+                {/* ONLY WHEN EXPANDED */}
+
+                {expandedLeague === league.league_id && (
+
+                  <>
+
+                    {league.league_status === "draft" && (
+                      <div className="leagueStartDate">
+                        Data d'inizio: {formatDate(league.league_start || "")}
+                      </div>
+                    )}
+
+                    <div>
+                      🚀 Round Totali: {league.rounds_count}
+                    </div>
+
+                    <div>
+                      ⚽ Giocatori Totali: {league.total_players}
+                    </div>
+
+                    <div>
+                      ✅ Giocatori Attivi: {league.active_players}
+                    </div>
+
+                    <div>
+                      🚫 Giocatori Eliminati: {league.eliminated_players}
+                    </div>
+
+                    <div>
+                      🏁 Status Giocatore: {league.user_status || "—"}
+                    </div>
+
+
+                    {/* PARTITE / WINNERS */}
+
+                    {isFinished ? (
+
+                      <button
+                        className="playBtn"
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          openWinners(league.league_id)
+                        }}
+                      >
+                        Winners
+                      </button>
+
+                    ) : (
+
+                      <button
+                        className="playBtn"
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          openDashboard(league.league_id)
+                        }}
+                        disabled={league.league_status === "draft"}
+                        title={
+                          league.league_status === "draft"
+                            ? "Le partite non sono ancora disponibili"
+                            : ""
+                        }
+                      >
+                        Partite
+                      </button>
+
+                    )}
+
+
+                    &nbsp;&nbsp;&nbsp;&nbsp;
+
+
+                    {/* ROUNDS */}
+
+                    <button
+                      className="playBtn"
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        openMatrix(league.league_id)
+                      }}
+                    >
+                      Rounds
+                    </button>
+
+
+                    &nbsp;&nbsp;&nbsp;&nbsp;
+
+
+                    {/* ADMIN */}
+
+                    {league.is_league_admin &&
+                      league.league_status === "draft" && (
+
+                        <button
+                          className="playBtn"
+                          onClick={(e) => {
+                            e.stopPropagation()
+                            router.push(`/league-admin/${league.league_id}`)
+                          }}
+                        >
+                          Admin
+                        </button>
+
+                      )}
+
+                  </>
+
                 )}
 
-                {league.league_name}
+              </div>
 
-              </h2>
+            )
 
-
-              {/* ONLY WHEN EXPANDED */}
-
-              {expandedLeague === league.league_id && (
-
-                <>
-                  {league.league_status === "draft" && (
-                    <div className="leagueStartDate">
-                      Data d'inizio: {formatDate(league.league_start)}
-                    </div>
-                  )}
-                  <div>
-                    Round: {league.rounds_count}
-                  </div>
-                  <div>
-                    Giocatori: {league.total_players}
-                  </div>
-                  <div>
-                    Attivi: {league.active_players}
-                  </div>
-                  <div>
-                    Eliminati: {league.eliminated_players}
-                  </div>
-                  <div>
-                    Status: {league.user_status}
-                  </div>
-
-                  <button
-                    className="playBtn"
-                    onClick={(e) => {
-                      e.stopPropagation()
-                      openDashboard(league.league_id)
-                    }}
-                    disabled={league.league_status === "draft"}
-                    title={
-                      league.league_status === "draft"
-                        ? "Le partite non sono ancora disponibili"
-                        : ""
-                    }
-                  >
-                    Partite
-                  </button>
-
-
-                  &nbsp;&nbsp;&nbsp;&nbsp;
-
-                  <button
-                    className="playBtn"
-                    onClick={(e) => {
-                      e.stopPropagation()
-                      openMatrix(league.league_id)
-                    }}
-                  >
-                    Rounds
-                  </button>
-                  
-                  &nbsp;&nbsp;&nbsp;&nbsp;
-                  {league.is_league_admin && league.league_status ==="draft" && (
-                    <button 
-                    className="playBtn"
-                    onClick={() => router.push(`/league-admin/${league.league_id}`)}
-                    >
-                        Admin
-                    </button>
-                   )}
-
-                </>
-
-              )}
-
-            </div>
-
-          ))}
+          })}
 
         </>
 

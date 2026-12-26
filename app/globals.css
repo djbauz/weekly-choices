@@ -87,6 +87,10 @@ a {
   background: #9a9a9a;
 }
 
+.leagueCard.finished.recent {
+  background: #ffffff;
+  border: 4px solid #d0b134;
+}
 
 .leagueCard:hover {
   transform: translateY(-2px);
